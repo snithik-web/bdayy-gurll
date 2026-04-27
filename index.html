@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise 🎉</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+overflow:hidden;
+background:linear-gradient(135deg,#f8ebff,#eef6ff,#fff3f8);
+}
+
+/* screens */
+.screen{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+.show{display:flex;}
+
+button{
+padding:12px 26px;
+border:none;
+border-radius:12px;
+background:#6a52d7;
+color:white;
+cursor:pointer;
+margin:10px;
+z-index:10;
+position:relative;
+}
+
+/* stage */
+#stage{
+position:absolute;
+inset:0;
+overflow:hidden;
+}
+
+/* balloons */
+.balloon{
+position:absolute;
+width:50px;
+height:65px;
+border-radius:50%;
+animation:float linear infinite;
+}
+.balloon::after{
+content:"";
+position:absolute;
+width:2px;
+height:50px;
+background:#555;
+left:50%;
+top:65px;
+}
+
+@keyframes float{
+from{transform:translateY(110vh);}
+to{transform:translateY(-120vh);}
+}
+
+/* lights */
+.light{
+position:absolute;
+width:10px;
+height:10px;
+border-radius:50%;
+animation:glow 1.5s infinite alternate;
+}
+@keyframes glow{
+from{opacity:0.4;}
+to{opacity:1;}
+}
+
+/* chairs */
+.chair{
+position:absolute;
+bottom:200px;
+font-size:80px;
+}
+
+/* cake */
+.cakeWrap{
+position:absolute;
+left:50%;
+bottom:200px;
+transform:translateX(-50%);
+animation:pop .6s ease;
+}
+@keyframes pop{
+from{transform:translateX(-50%) scale(.5);}
+to{transform:translateX(-50%) scale(1);}
+}
+
+.cake{
+width:180px;
+height:90px;
+background:#ffb8d4;
+border-radius:18px;
+position:relative;
+}
+
+.icing{
+position:absolute;
+top:-18px;
+left:50%;
+transform:translateX(-50%);
+width:150px;
+height:35px;
+background:white;
+border-radius:18px;
+}
+
+.strawberry{
+width:14px;
+height:14px;
+background:red;
+border-radius:50%;
+position:absolute;
+top:-25px;
+}
+.st1{left:38%;}
+.st2{right:38%;}
+
+/* candles */
+.candle{
+width:6px;
+height:28px;
+background:white;
+position:absolute;
+top:-40px;
+}
+.c1{left:44%;}
+.c2{left:56%;}
+
+.flame{
+width:8px;
+height:12px;
+background:orange;
+border-radius:50%;
+position:absolute;
+top:-52px;
+animation:flicker .2s infinite alternate;
+}
+@keyframes flicker{
+from{transform:scale(1);}
+to{transform:scale(1.2);}
+}
+
+/* welcome */
+.welcome{
+position:absolute;
+top:80px;
+left:50%;
+transform:translateX(-50%);
+font-size:34px;
+font-weight:bold;
+color:#6a52d7;
+opacity:0;
+animation:fade 1s forwards;
+}
+@keyframes fade{
+to{opacity:1;}
+}
+
+/* greeting card */
+.cardWrap{
+position:absolute;
+inset:0;
+display:flex;
+justify-content:center;
+align-items:center;
+background:rgba(255,255,255,0.4);
+backdrop-filter:blur(5px);
+}
+
+.card{
+width:320px;
+height:220px;
+position:relative;
+transform-style:preserve-3d;
+transition:1s;
+}
+
+.cover,.inside{
+position:absolute;
+inset:0;
+border-radius:16px;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+backface-visibility:hidden;
+}
+
+.cover{
+background:linear-gradient(#ffc7de,#e6b7ff);
+cursor:pointer;
+}
+
+.inside{
+background:white;
+transform:rotateY(180deg);
+padding:20px;
+text-align:center;
+}
+
+.card.open{
+transform:rotateY(180deg);
+}
+</style>
+</head>
+
+<body>
+
+<div id="s1" class="screen show">
+<h1>Dear Harshini 💜</h1>
+<button onclick="next(1)">Next</button>
+</div>
+
+<div id="s2" class="screen">
+<h1>Happy Birthday 🎂</h1>
+<button onclick="next(2)">Next</button>
+</div>
+
+<div id="s3" class="screen">
+<h2>See surprise?</h2>
+<button onclick="next(3)">Yes</button>
+<button id="noBtn">No</button>
+</div>
+
+<div id="s4" class="screen">
+<button id="startBtn" onclick="start()">Start 🎬</button>
+<div id="stage"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+function next(n){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("show"));
+document.getElementById("s"+(n+1)).classList.add("show");
+}
+window.next = next;
+
+/* no button */
+const noBtn=document.getElementById("noBtn");
+if(noBtn){
+noBtn.onmouseenter=()=>{
+noBtn.style.position="absolute";
+noBtn.style.left=Math.random()*250+"px";
+noBtn.style.top=Math.random()*120+"px";
+}
+}
+
+/* steps */
+const steps=["Decorate","Chairs","Lights","Cake","Girl","Card"];
+let step=0;
+let stepBtn;
+
+window.start=function(){
+document.getElementById("startBtn").style.display="none";
+const stage=document.getElementById("stage");
+
+/* welcome */
+stage.insertAdjacentHTML("beforeend",
+`<div class="welcome">Welcome Harshini 🎉✨</div>`);
+
+/* step button */
+setTimeout(()=>{
+stepBtn=document.createElement("button");
+stepBtn.innerText=steps[0];
+stepBtn.style.position="absolute";
+stepBtn.style.top="20px";
+stepBtn.style.left="50%";
+stepBtn.style.transform="translateX(-50%)";
+stepBtn.onclick=runStep;
+document.body.appendChild(stepBtn);
+},1200);
+}
+
+function runStep(){
+const stage=document.getElementById("stage");
+
+if(step===0){
+for(let i=0;i<10;i++){
+let b=document.createElement("div");
+b.className="balloon";
+b.style.left=Math.random()*100+"%";
+b.style.background=["#ff9ecf","#caa9ff","#9edbff","#ffe08a"][i%4];
+b.style.animationDuration=(5+Math.random()*3)+"s";
+stage.appendChild(b);
+}
+}
+
+if(step===1){
+stage.insertAdjacentHTML("beforeend",
+`<div class="chair" style="left:20%">🪑</div>
+<div class="chair" style="right:20%">🪑</div>`);
+}
+
+if(step===2){
+for(let i=0;i<25;i++){
+let l=document.createElement("div");
+l.className="light";
+l.style.left=Math.random()*100+"%";
+l.style.top=Math.random()*80+"%";
+l.style.background=["red","yellow","blue","pink","purple"][i%5];
+stage.appendChild(l);
+}
+}
+
+if(step===3){
+stage.insertAdjacentHTML("beforeend",
+`<div class="cakeWrap">
+<div class="cake">
+<div class="icing"></div>
+<div class="strawberry st1"></div>
+<div class="strawberry st2"></div>
+<div class="candle c1"></div>
+<div class="candle c2"></div>
+<div class="flame" style="left:44%"></div>
+<div class="flame" style="left:56%"></div>
+</div>
+</div>`);
+}
+
+if(step===4){
+stage.insertAdjacentHTML("beforeend",
+`<div style="position:absolute;bottom:120px;right:80px;font-size:80px;">👧</div>`);
+}
+
+if(step===5){
+stage.insertAdjacentHTML("beforeend",
+`<div class="cardWrap">
+<div class="card" onclick="this.classList.toggle('open')">
+<div class="cover">Open Card 💌</div>
+<div class="inside">
+Happy Birthday Harshini 🎉<br><br>
+Stay happy, keep smiling 💜
+</div>
+</div>
+</div>`);
+}
+
+step++;
+
+if(step<steps.length){
+stepBtn.innerText=steps[step];
+}else{
+stepBtn.style.display="none";
+}
+}
+
+});
+</script>
+
+</body>
+</html>
